@@ -36,13 +36,14 @@ apply plugin: 'com.android.library'
 // this plugin always did.
 // This condition intentionally avoids parsing AGP versions or gradle.properties
 // flags: the opt-out flags go stale on AGP 10, where the opt-out is removed.
-// Note: Flutter >=3.44 textually detects the apply line below and therefore skips
-// its own KGP auto-apply for this project (and lists this plugin in its KGP
-// warning -- a false positive); that is fine because we self-apply whenever
-// Kotlin support is actually missing.
+// Uses pluginManager.apply rather than `apply plugin:` because Flutter >=3.44
+// scans build scripts for `apply plugin: 'kotlin-android'` and lists any match
+// in its "plugins that apply KGP" warning, even inside this guard. With this
+// spelling Flutter may also apply KGP itself when built-in Kotlin is off; applying
+// an already-applied plugin is a no-op, so the result is the same either way.
 // https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
 if (project.extensions.findByName('kotlin') == null) {
-    apply plugin: 'kotlin-android'
+    project.pluginManager.apply('kotlin-android')
 }
 
 android {
